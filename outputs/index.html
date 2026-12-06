@@ -60,11 +60,11 @@ header{display:flex;justify-content:space-between;align-items:baseline;flex-wrap
 h1{font-size:22px;font-weight:700}
 h1 span{color:var(--blue)}
 .meta{color:var(--sub);font-size:12px}
-.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:16px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
 .kpi .t{color:var(--sub);font-size:12px;margin-bottom:4px}
-.kpi .v{font-size:21px;font-weight:700}
-.kpi .s{color:var(--sub);font-size:11.5px;margin-top:3px}
+.kpi .v{font-size:19px;font-weight:700}
+.kpi .s{color:var(--sub);font-size:11px;margin-top:3px}
 section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:16px}
 section h2{font-size:15.5px;margin-bottom:6px}
 section h2 em{font-style:normal;color:var(--sub);font-size:12px;margin-left:8px}
@@ -79,6 +79,7 @@ padding:8px 12px;border-radius:0 8px 8px 0;margin-bottom:12px}
 footer{color:var(--sub);font-size:12px;line-height:1.8;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px}
 footer b{color:var(--ink)}
 .up{color:var(--red)} .dn{color:var(--green)}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.c2{grid-template-columns:1fr}}
 </style>
 </head>
@@ -181,9 +182,10 @@ const D = {"cutoff": "2026-12-04", "fetched_at": "2026-12-06 09:36:47", "policy_
 const RED='#d64541', GREEN='#21a67a', BLUE='#2f6fed', GREY='#8a93a5', AMBER='#f2a33c', PURPLE='#8a5cf6';
 const AXIS={axisLine:{lineStyle:{color:'#cfd6e0'}},axisLabel:{color:'#667085',fontSize:11},
             splitLine:{lineStyle:{color:'#eef1f5'}}};
-function mk(id,opt){const c=echarts.init(document.getElementById(id));opt.tooltip=opt.tooltip||{trigger:'axis'};
+function mk(id,opt){const el=document.getElementById(id);if(!el)return;
+try{const c=echarts.init(el);opt.tooltip=opt.tooltip||{trigger:'axis'};
 opt.grid=opt.grid||{left:50,right:20,top:35,bottom:30};opt.textStyle={fontFamily:'Segoe UI,PingFang SC'};
-c.setOption(opt);window.addEventListener('resize',()=>c.resize());}
+c.setOption(opt);window.addEventListener('resize',()=>c.resize());}catch(e){console.warn('chart fail',id,e);}}
 
 // ⑤ 概率
 (function(){
@@ -210,6 +212,8 @@ c.setOption(opt);window.addEventListener('resize',()=>c.resize());}
 })();
 // ① 通胀
 mk('ch_infl',{legend:{top:0,textStyle:{color:'#667085'}},
+  xAxis:{type:'category',data:D.core_pce.map(p=>p[0]),...AXIS},
+  yAxis:{type:'value',...AXIS,axisLabel:{formatter:'{value}%'}},
   series:[
    {name:'核心PCE同比',type:'line',data:D.core_pce,showSymbol:false,lineStyle:{width:2.4,color:RED},itemStyle:{color:RED}},
    {name:'核心CPI同比',type:'line',data:D.core_cpi,showSymbol:false,lineStyle:{width:1.6,color:AMBER},itemStyle:{color:AMBER}},
