@@ -1,0 +1,7 @@
+# 本地部署脚本含 GitHub token, 禁止入库
+deploy_fedwatch.py
+__pycache__/
+.playwright-cli/
+*.png
+*.log
+outputs/*.tmp
