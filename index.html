@@ -181,9 +181,10 @@ const D = {"cutoff": "2026-12-04", "fetched_at": "2026-12-06 09:36:47", "policy_
 const RED='#d64541', GREEN='#21a67a', BLUE='#2f6fed', GREY='#8a93a5', AMBER='#f2a33c', PURPLE='#8a5cf6';
 const AXIS={axisLine:{lineStyle:{color:'#cfd6e0'}},axisLabel:{color:'#667085',fontSize:11},
             splitLine:{lineStyle:{color:'#eef1f5'}}};
-function mk(id,opt){const c=echarts.init(document.getElementById(id));opt.tooltip=opt.tooltip||{trigger:'axis'};
+function mk(id,opt){const el=document.getElementById(id);if(!el)return;
+try{const c=echarts.init(el);opt.tooltip=opt.tooltip||{trigger:'axis'};
 opt.grid=opt.grid||{left:50,right:20,top:35,bottom:30};opt.textStyle={fontFamily:'Segoe UI,PingFang SC'};
-c.setOption(opt);window.addEventListener('resize',()=>c.resize());}
+c.setOption(opt);window.addEventListener('resize',()=>c.resize());}catch(e){console.warn('chart fail',id,e);}}
 
 // ⑤ 概率
 (function(){
@@ -210,6 +211,8 @@ c.setOption(opt);window.addEventListener('resize',()=>c.resize());}
 })();
 // ① 通胀
 mk('ch_infl',{legend:{top:0,textStyle:{color:'#667085'}},
+  xAxis:{type:'category',data:D.core_pce.map(p=>p[0]),...AXIS},
+  yAxis:{type:'value',...AXIS,axisLabel:{formatter:'{value}%'}},
   series:[
    {name:'核心PCE同比',type:'line',data:D.core_pce,showSymbol:false,lineStyle:{width:2.4,color:RED},itemStyle:{color:RED}},
    {name:'核心CPI同比',type:'line',data:D.core_cpi,showSymbol:false,lineStyle:{width:1.6,color:AMBER},itemStyle:{color:AMBER}},
